@@ -156,7 +156,7 @@ fileInput.addEventListener('change',()=>{
  video.onloadedmetadata=()=>{fitCanvas();drawFrame();[playBtn,pauseBtn,renderBtn,resetBtn].forEach(b=>b.disabled=false);setStatus(`READY · ${video.videoWidth}×${video.videoHeight} · ${video.duration.toFixed(2)}s · ${video.seekable.length?'loaded':'loading'}`)};
 });
 video.addEventListener('seeked',()=>{drawFrame();if(!running)setStatus('FRAME READY')});
-video.addEventListener('timeupdate',()=>{if(!running)progress.style.width=(video.currentTime/(video.duration||1)*100+'%' )});
+video.addEventListener('timeupdate',()=>{if(!running)progress.style.width=(video.currentTime/(video.duration||1)*100)+'%' });
 playBtn.onclick=start;pauseBtn.onclick=stop;
 $('exitFullscreen').onclick=stop;
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement!==stage&&running){running=false;video.pause();video.loop=false;cancelAnimationFrame(raf);stopMusic();drawFrame();setStatus('FULL SCREEN CLOSED · PLAYBACK STOPPED')}});
