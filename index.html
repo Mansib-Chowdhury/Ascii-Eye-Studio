@@ -123,7 +123,7 @@ function drawFrame(){
    for(let trail=0;trail<7;trail++){
     const y=head-trail;if(y<0||y>=rows)continue;
     ctx.fillStyle=st.palette==='green'?(trail===0?'rgba(52,255,132,.55)':'rgba(0,105,48,.28)'):(st.palette==='amber'?'rgba(255,177,62,.24)':'rgba(180,205,220,.23)');
-    ctx.fillText("01アイ<></{}",x*cw,y*ch, cw);
+    ctx.fillText("01アイ<>/{}",x*cw,y*ch, cw);
    }
   }
  }
