@@ -13,11 +13,9 @@ h1{font-size:clamp(30px,5vw,52px);line-height:1.05;margin:10px 0 12px;letter-spa
 .upload{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.filebox{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 input[type=file]{max-width:100%;color:#b8cabe}button,.filelabel{border:1px solid #326d4a;background:#123421;color:#dffff0;padding:11px 16px;border-radius:10px;font-weight:650;cursor:pointer}button:hover,.filelabel:hover{background:#194a2e}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#1b7442;border-color:#48c77a}.secondary{background:#111d16;border-color:#294634}
 .preview{display:grid;grid-template-columns:1fr 1fr;gap:16px}.screen{background:#020503;border:1px solid #1a3224;border-radius:13px;overflow:hidden;min-width:0;position:relative}.screen-head{padding:10px 13px;color:#91aa9a;font:11px ui-monospace,monospace;letter-spacing:.12em;border-bottom:1px solid #17271d}.screen canvas,.screen video{width:100%;height:auto;display:block;aspect-ratio:4/3;object-fit:contain;background:#000}
-#musicPlayer{position:absolute;width:2px;height:2px;left:0;bottom:0;opacity:.01;pointer-events:none;border:0}
 .screen:fullscreen{width:100vw;height:100vh;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;background:#000}
 .screen:fullscreen .screen-head{display:none}
 .screen:fullscreen canvas{width:100vw;height:100vh;max-width:100vw;max-height:100vh;aspect-ratio:auto;object-fit:contain}
-.screen:fullscreen #musicPlayer{width:2px;height:2px}
 .fullscreen-exit{display:none;position:absolute;right:18px;top:18px;z-index:5;background:#10251aeb;border:1px solid #42b875;color:#dffff0}
 .screen:fullscreen .fullscreen-exit{display:block}
 .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.control label{display:flex;justify-content:space-between;color:#b7c9bd;font-size:13px;margin-bottom:7px}.control input[type=range],select{width:100%;accent-color:#42db80}select{background:#101b15;color:#e7f5ec;border:1px solid #31513d;border-radius:8px;padding:9px}
@@ -49,7 +47,6 @@ footer{color:#71877a;font-size:12px;margin-top:22px}code{color:#9bffbd;backgroun
       <div class="screen">
         <div class="screen-head">ASCII / MATRIX OUTPUT</div>
         <canvas id="output" width="960" height="720"></canvas>
-        <iframe id="musicPlayer" title="Background music" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
         <button class="fullscreen-exit" id="exitFullscreen">✕ Exit full screen</button>
       </div>
     </div>
@@ -61,7 +58,7 @@ footer{color:#71877a;font-size:12px;margin-top:22px}code{color:#9bffbd;backgroun
       <button id="render" disabled>↓ Export video</button>
       <button id="reset" class="secondary" disabled>Reset</button>
     </div>
-    <p class="hint">Play effect opens the character animation full-screen, loops your uploaded video, and plays the YouTube segment from 0:47 to 1:10 on repeat. Press Escape or Exit full screen to stop playback and music. Export remains a separate video-only render.</p>
+    <p class="hint">Play effect opens the character animation full-screen and loops your uploaded video. Press Escape or Exit full screen to stop playback. Export remains a separate video-only render.</p>
   </section>
 
   <section class="panel">
@@ -75,7 +72,7 @@ footer{color:#71877a;font-size:12px;margin-top:22px}code{color:#9bffbd;backgroun
       <div class="control"><label for="speed">Rain speed <b id="speedVal">1.0×</b></label><input id="speed" type="range" min="0" max="3" step="0.1" value="1"></div>
     </div>
   </section>
-  <footer>Privacy: your uploaded video is processed on your device and is not uploaded. Background music is streamed from YouTube; an internet connection is required and browser autoplay restrictions may apply. Export format depends on browser support (usually WebM). For MP4, convert the exported file with FFmpeg.<br><br><small>Deployed by Mansib · Made by Mahatab</small></footer>
+  <footer>Privacy: your uploaded video is processed on your device and is not uploaded. Export format depends on browser support (usually WebM). For MP4, convert the exported file with FFmpeg.<br><br><small>Deployed by Mansib · Made by Mahatab</small></footer>
 </main>
 <script>
 (() => {
@@ -85,17 +82,10 @@ const playBtn=document.getElementById('play'),pauseBtn=document.getElementById('
 const ramp=" .'`^,:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
 const sample=document.createElement('canvas'),sctx=sample.getContext('2d',{willReadFrequently:true});
 const $=id=>document.getElementById(id);
-let url=null, raf=0, running=false, rainHeads=[], lastRain=0, exportBusy=false, musicStarted=false;
-const stage=document.querySelector('#output').closest('.screen'), musicPlayer=$('musicPlayer');
-const YT_ID='hPwG8xLToIg';
-function startMusic(){
- // YouTube embed loops only the requested 47s–70s segment. Playback starts from the user's Play click.
- musicPlayer.src=`https://www.youtube-nocookie.com/embed/${YT_ID}?autoplay=1&controls=0&disablekb=1&playsinline=1&start=47&end=70&loop=1&playlist=${YT_ID}&enablejsapi=1`;
- musicStarted=true;
-}
-function stopMusic(){musicPlayer.src='';musicStarted=false;}
+let url=null, raf=0, running=false, rainHeads=[], lastRain=0, exportBusy=false;
+const stage=document.querySelector('#output').closest('.screen');
 async function enterFullscreen(){try{if(!document.fullscreenElement)await stage.requestFullscreen();}catch(e){setStatus('FULL SCREEN BLOCKED · TAP THE FULLSCREEN ICON IN YOUR BROWSER');}}
-function leavePlayback(){running=false;video.pause();cancelAnimationFrame(raf);video.loop=false;stopMusic();if(document.fullscreenElement===stage)document.exitFullscreen().catch(()=>{});drawFrame();setStatus('PLAYBACK STOPPED');}
+function leavePlayback(){running=false;video.pause();cancelAnimationFrame(raf);video.loop=false;if(document.fullscreenElement===stage)document.exitFullscreen().catch(()=>{});drawFrame();setStatus('PLAYBACK STOPPED');}
 function setStatus(s){statusEl.textContent=s}
 function settings(){return {cols:+$('density').value,contrast:+$('contrast').value,glow:+$('glow').value,rain:+$('rain').value/100,palette:$('palette').value,speed:+$('speed').value}}
 function fitCanvas(){
@@ -147,8 +137,8 @@ function drawFrame(){
  }
 }
 function tick(){if(!running)return;drawFrame();if(!video.paused&&!video.ended){progress.style.width=(video.currentTime/(video.duration||1)*100)+'%';raf=requestAnimationFrame(tick)}else running=false}
-async function start(){if(!video.src)return;video.loop=true;startMusic();await enterFullscreen();running=true;try{await video.play();}catch(e){setStatus('PLAYBACK BLOCKED · PRESS PLAY AGAIN');return;}cancelAnimationFrame(raf);tick();setStatus('FULL SCREEN · LOOPING EFFECT + MUSIC (0:47–1:10)')}
-function stop(){running=false;video.pause();cancelAnimationFrame(raf);video.loop=false;stopMusic();if(document.fullscreenElement===stage)document.exitFullscreen().catch(()=>{});drawFrame();setStatus('PAUSED · MUSIC STOPPED')}
+async function start(){if(!video.src)return;video.loop=true;await enterFullscreen();running=true;try{await video.play();}catch(e){setStatus('PLAYBACK BLOCKED · PRESS PLAY AGAIN');return;}cancelAnimationFrame(raf);tick();setStatus('FULL SCREEN · LOOPING EFFECT')}
+function stop(){running=false;video.pause();cancelAnimationFrame(raf);video.loop=false;if(document.fullscreenElement===stage)document.exitFullscreen().catch(()=>{});drawFrame();setStatus('PAUSED')}
 fileInput.addEventListener('change',()=>{
  const f=fileInput.files[0];if(!f)return;
  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);video.src=url;
@@ -159,7 +149,7 @@ video.addEventListener('seeked',()=>{drawFrame();if(!running)setStatus('FRAME RE
 video.addEventListener('timeupdate',()=>{if(!running)progress.style.width=(video.currentTime/(video.duration||1)*100)+'%' });
 playBtn.onclick=start;pauseBtn.onclick=stop;
 $('exitFullscreen').onclick=stop;
-document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement!==stage&&running){running=false;video.pause();video.loop=false;cancelAnimationFrame(raf);stopMusic();drawFrame();setStatus('FULL SCREEN CLOSED · PLAYBACK STOPPED')}});
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement!==stage&&running){running=false;video.pause();video.loop=false;cancelAnimationFrame(raf);drawFrame();setStatus('FULL SCREEN CLOSED · PLAYBACK STOPPED')}});
 resetBtn.onclick=()=>{stop();video.currentTime=0;progress.style.width='0%';drawFrame();setStatus('RESET · READY')};
 ['density','contrast','glow','rain','speed'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'Val').textContent=id==='density'?$(id).value:id==='rain'?$(id).value+'%':id==='speed'?$(id).value+'×':(+$(id).value).toFixed(2);if(video.videoWidth){fitCanvas();drawFrame()}}));
 $('palette').addEventListener('change',drawFrame);
