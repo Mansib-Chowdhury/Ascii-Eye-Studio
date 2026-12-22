@@ -75,7 +75,7 @@ footer{color:#71877a;font-size:12px;margin-top:22px}code{color:#9bffbd;backgroun
       <div class="control"><label for="speed">Rain speed <b id="speedVal">1.0×</b></label><input id="speed" type="range" min="0" max="3" step="0.1" value="1"></div>
     </div>
   </section>
-  <footer>Privacy: your uploaded video is processed on your device and is not uploaded. Background music is streamed from YouTube; an internet connection is required and browser autoplay restrictions may apply. Export format depends on browser support (usually WebM). For MP4, convert the exported file with FFmpeg.</footer>
+  <footer>Privacy: your uploaded video is processed on your device and is not uploaded. Background music is streamed from YouTube; an internet connection is required and browser autoplay restrictions may apply. Export format depends on browser support (usually WebM). For MP4, convert the exported file with FFmpeg.<br><br><small>Deployed by Mansib · Made by Mahatab</small></footer>
 </main>
 <script>
 (() => {
@@ -123,7 +123,7 @@ function drawFrame(){
    for(let trail=0;trail<7;trail++){
     const y=head-trail;if(y<0||y>=rows)continue;
     ctx.fillStyle=st.palette==='green'?(trail===0?'rgba(52,255,132,.55)':'rgba(0,105,48,.28)'):(st.palette==='amber'?'rgba(255,177,62,.24)':'rgba(180,205,220,.23)');
-    ctx.fillText("01アイ<>/{}",x*cw,y*ch, cw);
+    ctx.fillText("01アイ<></{}",x*cw,y*ch, cw);
    }
   }
  }
@@ -156,7 +156,7 @@ fileInput.addEventListener('change',()=>{
  video.onloadedmetadata=()=>{fitCanvas();drawFrame();[playBtn,pauseBtn,renderBtn,resetBtn].forEach(b=>b.disabled=false);setStatus(`READY · ${video.videoWidth}×${video.videoHeight} · ${video.duration.toFixed(2)}s · ${video.seekable.length?'loaded':'loading'}`)};
 });
 video.addEventListener('seeked',()=>{drawFrame();if(!running)setStatus('FRAME READY')});
-video.addEventListener('timeupdate',()=>{if(!running)progress.style.width=(video.currentTime/(video.duration||1)*100)+'%'});
+video.addEventListener('timeupdate',()=>{if(!running)progress.style.width=(video.currentTime/(video.duration||1)*100+'%' )});
 playBtn.onclick=start;pauseBtn.onclick=stop;
 $('exitFullscreen').onclick=stop;
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement!==stage&&running){running=false;video.pause();video.loop=false;cancelAnimationFrame(raf);stopMusic();drawFrame();setStatus('FULL SCREEN CLOSED · PLAYBACK STOPPED')}});
