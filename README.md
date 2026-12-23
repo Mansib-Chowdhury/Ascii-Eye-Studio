@@ -1,6 +1,6 @@
 # ASCII Eye Studio sign-up
 
-After the visitor taps **Verify**, the page checks the phone format, submits the number to Web3Forms, and opens the converter if submission succeeds. Bangladesh numbers get the `+880` country code when it is missing. This is a simple access gate, not an account or SMS verification.
+After the visitor enters their name and phone number and taps **Verify**, the page checks that the name is present and the phone format is valid, submits both to Web3Forms, and opens the converter if submission succeeds. Bangladesh numbers get the `+880` country code when it is missing. This is a simple access gate, not an account or SMS verification.
 
 ## Configure email delivery
 
