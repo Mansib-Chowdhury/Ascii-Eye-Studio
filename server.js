@@ -2,6 +2,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const express = require('express');
+const { BlobPreconditionFailedError, get, list, put } = require('@vercel/blob');
 const bcrypt = require('bcryptjs');
 const cookieSession = require('cookie-session');
 const helmet = require('helmet');
@@ -22,6 +23,11 @@ function normalizePhone(value) {
   return PHONE_PATTERN.test(phone) ? phone : null;
 }
 
+function userBlobPath(phone) {
+  const key = crypto.createHash('sha256').update(phone).digest('hex');
+  return `accounts/${key}.json`;
+}
+
 function createApp({ accountFile, sessionSecret, adminPassword, production = false }) {
   if (typeof sessionSecret !== 'string' || Buffer.byteLength(sessionSecret) < 32) {
     throw new Error('SESSION_SECRET must contain at least 32 bytes.');
@@ -30,9 +36,12 @@ function createApp({ accountFile, sessionSecret, adminPassword, production = fal
     throw new Error('ADMIN_PASSWORD must contain at least 16 characters.');
   }
 
-  fs.mkdirSync(path.dirname(accountFile), { recursive: true });
-  if (!fs.existsSync(accountFile)) {
-    fs.writeFileSync(accountFile, '[]\n', { flag: 'wx', mode: 0o600 });
+  const usePrivateBlob = Boolean(process.env.VERCEL_ENV);
+  if (!usePrivateBlob) {
+    fs.mkdirSync(path.dirname(accountFile), { recursive: true });
+    if (!fs.existsSync(accountFile)) {
+      fs.writeFileSync(accountFile, '[]\n', { flag: 'wx', mode: 0o600 });
+    }
   }
 
   function readUsers() {
@@ -46,6 +55,52 @@ function createApp({ accountFile, sessionSecret, adminPassword, production = fal
     fs.writeFileSync(temporaryFile, `${JSON.stringify(users, null, 2)}\n`, { mode: 0o600 });
     fs.renameSync(temporaryFile, accountFile);
     fs.chmodSync(accountFile, 0o600);
+  }
+
+  async function findUser(phone) {
+    if (!usePrivateBlob) return readUsers().find(user => user.phone === phone) || null;
+    const result = await get(userBlobPath(phone), { access: 'private', useCache: false });
+    if (!result || result.statusCode !== 200) return null;
+    return JSON.parse(await new Response(result.stream).text());
+  }
+
+  async function createUser(user) {
+    if (!usePrivateBlob) {
+      const users = readUsers();
+      if (users.some(existing => existing.phone === user.phone)) return false;
+      users.push(user);
+      writeUsers(users);
+      return true;
+    }
+    try {
+      await put(userBlobPath(user.phone), JSON.stringify(user), {
+        access: 'private',
+        addRandomSuffix: false
+      });
+      return true;
+    } catch (error) {
+      if (error instanceof BlobPreconditionFailedError) return false;
+      throw error;
+    }
+  }
+
+  async function listUsers() {
+    if (!usePrivateBlob) return readUsers();
+    const users = [];
+    let cursor;
+    do {
+      const page = await list({ prefix: 'accounts/', limit: 1000, cursor });
+      const pageUsers = await Promise.all(page.blobs.map(async blob => {
+        const result = await get(blob.pathname, { access: 'private', useCache: false });
+        if (!result || result.statusCode !== 200) {
+          throw new Error(`Could not read private account record ${blob.pathname}.`);
+        }
+        return JSON.parse(await new Response(result.stream).text());
+      }));
+      users.push(...pageUsers);
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
+    return users;
   }
 
   const app = express();
@@ -119,19 +174,15 @@ function createApp({ accountFile, sessionSecret, adminPassword, production = fal
       return res.status(400).json({ error: 'Choose a password with at least 12 characters and no more than 72 UTF-8 bytes.' });
     }
 
-    const users = readUsers();
-    if (users.some(user => user.phone === phone)) {
-      return res.status(409).json({ error: 'An account with that phone number already exists.' });
-    }
-
     const user = {
       id: crypto.randomUUID(),
       phone,
       passwordHash: await bcrypt.hash(password, 12),
       createdAt: new Date().toISOString()
     };
-    users.push(user);
-    writeUsers(users);
+    if (!await createUser(user)) {
+      return res.status(409).json({ error: 'An account with that phone number already exists.' });
+    }
     req.session = null;
     req.session = { userId: user.id };
     res.status(201).json({ authenticated: true });
@@ -144,7 +195,7 @@ function createApp({ accountFile, sessionSecret, adminPassword, production = fal
       return res.status(401).json({ error: 'Invalid phone number or password.' });
     }
 
-    const user = readUsers().find(account => account.phone === phone);
+    const user = await findUser(phone);
     const valid = user
       ? await bcrypt.compare(password, user.passwordHash)
       : await bcrypt.hash(password, 12).then(() => false);
@@ -175,8 +226,8 @@ function createApp({ accountFile, sessionSecret, adminPassword, production = fal
     res.status(204).end();
   });
 
-  app.get('/api/admin/users', requireAdmin, (_req, res) => {
-    const users = readUsers()
+  app.get('/api/admin/users', requireAdmin, async (_req, res) => {
+    const users = (await listUsers())
       .map(({ phone, createdAt }) => ({ phone, createdAt }))
       .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
     res.json({ users });
@@ -212,4 +263,14 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createApp, normalizePhone };
+if (process.env.VERCEL_ENV) {
+  const { app } = createApp({
+    accountFile: process.env.ACCOUNT_FILE || path.join(__dirname, 'data', 'accounts.json'),
+    sessionSecret: process.env.SESSION_SECRET,
+    adminPassword: process.env.ADMIN_PASSWORD,
+    production: true
+  });
+  module.exports = app;
+} else {
+  module.exports = { createApp, normalizePhone };
+}
