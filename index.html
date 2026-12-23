@@ -30,22 +30,20 @@ footer{margin-top:22px;color:#82998b;font-size:12px}
 <main>
   <div class="eyebrow">ASCII Eye Studio</div>
   <h1>Sign up</h1>
-  <p class="intro">Enter your phone number to continue. We’ll email it to the site owner when you verify.</p>
+  <p class="intro">Enter your phone number. When you tap Verify, we’ll email it to the site owner.</p>
   <form id="signupForm" novalidate>
     <label for="phone">Phone number</label>
-    <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+15551234567" required>
+    <input id="phone" name="phone_number" type="tel" autocomplete="tel" inputmode="tel" placeholder="+15551234567" required>
     <p class="hint">Include + and your country code. We check the number format only; no SMS code is sent.</p>
     <button id="verifyButton" type="submit">Verify</button>
+    <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>
   </form>
   <div class="status" id="status" role="status" aria-live="polite"></div>
-  <footer>Your number is sent by email and is not saved by this page.</footer>
+  <footer>Your number is sent to the site owner through Web3Forms. No SMS is sent.</footer>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
 (() => {
-  const EMAILJS_PUBLIC_KEY = 'Aq2B4HrhuyN9pIDTI';
-  const EMAILJS_SERVICE_ID = 'service_ps69jle';
-  const EMAILJS_TEMPLATE_ID = 'YOUR_EMAILJS_TEMPLATE_ID';
+  const WEB3FORMS_ACCESS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY';
   const form = document.getElementById('signupForm');
   const phoneInput = document.getElementById('phone');
   const button = document.getElementById('verifyButton');
@@ -65,30 +63,26 @@ footer{margin-top:22px;color:#82998b;font-size:12px}
       phoneInput.focus();
       return;
     }
-    if (
-      EMAILJS_PUBLIC_KEY.startsWith('YOUR_') ||
-      EMAILJS_SERVICE_ID.startsWith('YOUR_') ||
-      EMAILJS_TEMPLATE_ID.startsWith('YOUR_')
-    ) {
+    if (WEB3FORMS_ACCESS_KEY.startsWith('YOUR_')) {
       showStatus('Email delivery is not configured yet. Please try again later.', true);
-      return;
-    }
-    if (!window.emailjs) {
-      showStatus('Email service unavailable. Please try again later.', true);
       return;
     }
 
     button.disabled = true;
     showStatus('Sending…');
     try {
-      await window.emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        { phone_number: phone },
-        { publicKey: EMAILJS_PUBLIC_KEY }
-      );
-      form.reset();
-      showStatus('Phone number verified and emailed successfully.');
+      const formData = new FormData(form);
+      formData.set('access_key', WEB3FORMS_ACCESS_KEY);
+      formData.set('phone_number', phone);
+      formData.set('subject', 'New phone number sign-up');
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error('Email submission failed.');
+      phoneInput.value = '';
+      showStatus('Number format accepted and emailed successfully.');
     } catch {
       showStatus('Could not send the email. Please try again later.', true);
     } finally {

@@ -1,12 +1,12 @@
 # ASCII Eye Studio sign-up
 
-The page checks the phone number format and, after **Verify** is clicked, sends the number to the configured EmailJS template. It does not send an SMS or store the phone number.
+The page checks the phone number format and, after **Verify** is clicked, submits the number to Web3Forms for email delivery. It does not send an SMS or store the phone number.
 
 ## Configure email delivery
 
-1. Create an EmailJS account and connect the email service you want to send from.
-2. Create an email template. Set its recipient (`To Email`) to your inbox; use `{{phone_number}}` in the subject or message body. Keep the recipient fixed in the template.
-3. In `index.html`, replace `YOUR_EMAILJS_TEMPLATE_ID` with the value from EmailJS. The service ID and public key have already been set.
-4. In EmailJS security settings, restrict the allowed origin to the deployed site’s domain. Redeploy the site and test with a valid international-format phone number.
+1. Create a Web3Forms access key using the inbox where you want to receive submissions, and complete any email verification requested by the service.
+2. In `index.html`, replace `YOUR_WEB3FORMS_ACCESS_KEY` with your own access key. Do not reuse the key embedded in the separate NGL project.
+3. In Web3Forms, restrict submissions to your deployed site's domain. The page sends only the `phone_number` field.
+4. Deploy the site and test with a valid international-format phone number.
 
-EmailJS credentials are used by the browser; its public key is intended to be visible. Do not put an email account password or private API key in this page.
+The access key is used by a browser form, so it is visible in the page source. Domain restrictions help prevent other sites from abusing it.
