@@ -5,7 +5,7 @@ The page checks the phone number format and, after **Verify** is clicked, submit
 ## Configure email delivery
 
 1. Create a Web3Forms access key using the inbox where you want to receive submissions, and complete any email verification requested by the service.
-2. In `index.html`, replace `YOUR_WEB3FORMS_ACCESS_KEY` with your own access key. Do not reuse the key embedded in the separate NGL project.
+2. The current Web3Forms key is configured in `index.html`. Because it is already public, restrict it to your deployed site's domain in Web3Forms.
 3. In Web3Forms, restrict submissions to your deployed site's domain. The page sends only the `phone_number` field.
 4. Deploy the site and test with a valid international-format phone number.
 
