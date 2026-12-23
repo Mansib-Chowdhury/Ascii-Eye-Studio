@@ -29,6 +29,7 @@ footer{color:#71877a;font-size:12px;margin-top:22px}code{color:#9bffbd;backgroun
   <div class="eyebrow">Creative coding · browser edition</div>
   <h1>ASCII Eye <span style="color:#48ed8b">Studio</span></h1>
   <p class="intro">Turn an eye video into a living field of characters. The source image is sampled frame-by-frame, then rebuilt as glyphs with a subtle Matrix rain and glow. Everything runs locally in your browser.</p>
+  <div class="actions"><button id="logout" class="secondary" type="button">Sign out</button></div>
 
   <section class="panel upload">
     <div class="filebox">
@@ -148,6 +149,7 @@ fileInput.addEventListener('change',()=>{
 video.addEventListener('seeked',()=>{drawFrame();if(!running)setStatus('FRAME READY')});
 video.addEventListener('timeupdate',()=>{if(!running)progress.style.width=(video.currentTime/(video.duration||1)*100)+'%' });
 playBtn.onclick=start;pauseBtn.onclick=stop;
+$('logout').onclick=async()=>{try{const response=await fetch('/api/logout',{method:'POST'});if(!response.ok)throw new Error('Sign out failed');location.assign('/signup')}catch(e){setStatus(e.message)}};
 $('exitFullscreen').onclick=stop;
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement!==stage&&running){running=false;video.pause();video.loop=false;cancelAnimationFrame(raf);drawFrame();setStatus('FULL SCREEN CLOSED · PLAYBACK STOPPED')}});
 resetBtn.onclick=()=>{stop();video.currentTime=0;progress.style.width='0%';drawFrame();setStatus('RESET · READY')};
