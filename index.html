@@ -3,181 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASCII Eye Studio — Matrix Video Converter</title>
+<meta name="theme-color" content="#070b09">
+<title>Sign up — ASCII Eye Studio</title>
 <style>
-:root{color-scheme:dark;--bg:#070b09;--panel:#0d1511;--line:#1d3829;--green:#46ff91;--muted:#8aa597}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#143323 0,#070b09 55%);color:#e7f5ec;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-main{max-width:1080px;margin:auto;padding:36px 20px 60px}.eyebrow{color:var(--green);font:12px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase}
-h1{font-size:clamp(30px,5vw,52px);line-height:1.05;margin:10px 0 12px;letter-spacing:-.04em}.intro{color:#a9beb1;max-width:680px;margin:0 0 26px}
-.panel{background:linear-gradient(145deg,#101b15,#0b110e);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 16px 60px #0005}
-.upload{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.filebox{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-input[type=file]{max-width:100%;color:#b8cabe}button,.filelabel{border:1px solid #326d4a;background:#123421;color:#dffff0;padding:11px 16px;border-radius:10px;font-weight:650;cursor:pointer}button:hover,.filelabel:hover{background:#194a2e}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#1b7442;border-color:#48c77a}.secondary{background:#111d16;border-color:#294634}
-.preview{display:grid;grid-template-columns:1fr 1fr;gap:16px}.screen{background:#020503;border:1px solid #1a3224;border-radius:13px;overflow:hidden;min-width:0;position:relative}.screen-head{padding:10px 13px;color:#91aa9a;font:11px ui-monospace,monospace;letter-spacing:.12em;border-bottom:1px solid #17271d}.screen canvas,.screen video{width:100%;height:auto;display:block;aspect-ratio:4/3;object-fit:contain;background:#000}
-.screen:fullscreen{width:100vw;height:100vh;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;background:#000}
-.screen:fullscreen .screen-head{display:none}
-.screen:fullscreen canvas{width:100vw;height:100vh;max-width:100vw;max-height:100vh;aspect-ratio:auto;object-fit:contain}
-.fullscreen-exit{display:none;position:absolute;right:18px;top:18px;z-index:5;background:#10251aeb;border:1px solid #42b875;color:#dffff0}
-.screen:fullscreen .fullscreen-exit{display:block}
-.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.control label{display:flex;justify-content:space-between;color:#b7c9bd;font-size:13px;margin-bottom:7px}.control input[type=range],select{width:100%;accent-color:#42db80}select{background:#101b15;color:#e7f5ec;border:1px solid #31513d;border-radius:8px;padding:9px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.status{color:var(--green);font:12px ui-monospace,monospace;margin-top:12px;min-height:18px}.hint{color:#82998b;font-size:12px}.meter{height:5px;background:#14251a;border-radius:10px;overflow:hidden;margin-top:10px}.meter>div{height:100%;width:0;background:linear-gradient(90deg,#1b9d55,#73ffad);transition:width .15s}
-footer{color:#71877a;font-size:12px;margin-top:22px}code{color:#9bffbd;background:#102117;padding:2px 5px;border-radius:4px}
-@media(max-width:700px){.preview{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}}@media(max-width:430px){.controls{grid-template-columns:1fr}}
+:root{color-scheme:dark;--bg:#070b09;--panel:#0d1511;--line:#1d3829;--green:#46ff91;--muted:#a9beb1}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% -20%,#143323 0,#070b09 55%);color:#e7f5ec;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(100%,460px);padding:30px;background:linear-gradient(145deg,#101b15,#0b110e);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 60px #0005}
+.eyebrow{color:var(--green);font:12px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:clamp(30px,7vw,42px);line-height:1.05;margin:12px 0}
+.intro,.hint{color:var(--muted)}
+.intro{margin:0 0 25px}
+label{display:block;color:#b7c9bd;font-size:13px;margin:12px 0 7px}
+input{width:100%;padding:13px;background:#080e0a;color:#e7f5ec;border:1px solid #31513d;border-radius:9px;font:inherit}
+input:focus{outline:2px solid var(--green);outline-offset:2px}
+button{width:100%;margin-top:17px;border:1px solid #48c77a;background:#1b7442;color:#dffff0;padding:12px 16px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
+button:hover{background:#21834e}
+button:disabled{opacity:.55;cursor:wait}
+.hint{font-size:12px;margin:8px 0 0}
+.status{min-height:24px;margin-top:14px;color:var(--green);font-size:13px}
+.status.error{color:#ff9b9b}
+footer{margin-top:22px;color:#82998b;font-size:12px}
 </style>
 </head>
 <body>
 <main>
-  <div class="eyebrow">Creative coding · browser edition</div>
-  <h1>ASCII Eye <span style="color:#48ed8b">Studio</span></h1>
-  <p class="intro">Turn an eye video into a living field of characters. The source image is sampled frame-by-frame, then rebuilt as glyphs with a subtle Matrix rain and glow. Everything runs locally in your browser.</p>
-  <div class="actions"><button id="logout" class="secondary" type="button">Sign out</button></div>
-
-  <section class="panel upload">
-    <div class="filebox">
-      <label class="filelabel" for="file">Choose video</label>
-      <input id="file" type="file" accept="video/*">
-    </div>
-    <div class="hint" id="fileInfo">No video selected · MP4, MOV, WebM supported by your browser</div>
-  </section>
-
-  <section class="panel">
-    <div class="preview">
-      <div class="screen">
-        <div class="screen-head">SOURCE VIDEO</div>
-        <video id="source" controls playsinline></video>
-      </div>
-      <div class="screen">
-        <div class="screen-head">ASCII / MATRIX OUTPUT</div>
-        <canvas id="output" width="960" height="720"></canvas>
-        <button class="fullscreen-exit" id="exitFullscreen">✕ Exit full screen</button>
-      </div>
-    </div>
-    <div class="status" id="status">WAITING FOR VIDEO…</div>
-    <div class="meter"><div id="progress"></div></div>
-    <div class="actions">
-      <button id="play" class="primary" disabled>▶ Play effect</button>
-      <button id="pause" class="secondary" disabled>Ⅱ Pause</button>
-      <button id="render" disabled>↓ Export video</button>
-      <button id="reset" class="secondary" disabled>Reset</button>
-    </div>
-    <p class="hint">Play effect opens the character animation full-screen and loops your uploaded video. Press Escape or Exit full screen to stop playback. Export remains a separate video-only render.</p>
-  </section>
-
-  <section class="panel">
-    <div class="eyebrow" style="margin-bottom:15px">Effect controls</div>
-    <div class="controls">
-      <div class="control"><label for="density">Character density <b id="densityVal">150</b></label><input id="density" type="range" min="70" max="220" value="150"></div>
-      <div class="control"><label for="contrast">Contrast <b id="contrastVal">1.25</b></label><input id="contrast" type="range" min="0.7" max="2" step="0.05" value="1.25"></div>
-      <div class="control"><label for="glow">Glow <b id="glowVal">0.45</b></label><input id="glow" type="range" min="0" max="1.2" step="0.05" value="0.45"></div>
-      <div class="control"><label for="rain">Digital rain <b id="rainVal">35%</b></label><input id="rain" type="range" min="0" max="100" value="35"></div>
-      <div class="control"><label for="palette">Glyph colour</label><select id="palette"><option value="green">Matrix green</option><option value="white">Cold white</option><option value="amber">Cyber amber</option></select></div>
-      <div class="control"><label for="speed">Rain speed <b id="speedVal">1.0×</b></label><input id="speed" type="range" min="0" max="3" step="0.1" value="1"></div>
-    </div>
-  </section>
-  <footer>Privacy: your uploaded video is processed on your device and is not uploaded. Export format depends on browser support (usually WebM). For MP4, convert the exported file with FFmpeg.<br><br><small>Deployed by Mansib · Made by Mahatab</small></footer>
+  <div class="eyebrow">ASCII Eye Studio</div>
+  <h1>Sign up</h1>
+  <p class="intro">Enter your phone number to continue. We’ll email it to the site owner when you verify.</p>
+  <form id="signupForm" novalidate>
+    <label for="phone">Phone number</label>
+    <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+15551234567" required>
+    <p class="hint">Include + and your country code. We check the number format only; no SMS code is sent.</p>
+    <button id="verifyButton" type="submit">Verify</button>
+  </form>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+  <footer>Your number is sent by email and is not saved by this page.</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
 (() => {
-const fileInput=document.getElementById('file'), video=document.getElementById('source'), canvas=document.getElementById('output');
-const ctx=canvas.getContext('2d',{alpha:false}), statusEl=document.getElementById('status'), progress=document.getElementById('progress');
-const playBtn=document.getElementById('play'),pauseBtn=document.getElementById('pause'),renderBtn=document.getElementById('render'),resetBtn=document.getElementById('reset');
-const ramp=" .'`^,:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
-const sample=document.createElement('canvas'),sctx=sample.getContext('2d',{willReadFrequently:true});
-const $=id=>document.getElementById(id);
-let url=null, raf=0, running=false, rainHeads=[], lastRain=0, exportBusy=false;
-const stage=document.querySelector('#output').closest('.screen');
-async function enterFullscreen(){try{if(!document.fullscreenElement)await stage.requestFullscreen();}catch(e){setStatus('FULL SCREEN BLOCKED · TAP THE FULLSCREEN ICON IN YOUR BROWSER');}}
-function leavePlayback(){running=false;video.pause();cancelAnimationFrame(raf);video.loop=false;if(document.fullscreenElement===stage)document.exitFullscreen().catch(()=>{});drawFrame();setStatus('PLAYBACK STOPPED');}
-function setStatus(s){statusEl.textContent=s}
-function settings(){return {cols:+$('density').value,contrast:+$('contrast').value,glow:+$('glow').value,rain:+$('rain').value/100,palette:$('palette').value,speed:+$('speed').value}}
-function fitCanvas(){
- const w=video.videoWidth||960,h=video.videoHeight||720,cols=settings().cols;
- const rows=Math.max(1,Math.round(cols*h/w*.55));
- canvas.width=cols*8;canvas.height=rows*13;
- sample.width=cols;sample.height=rows;
- rainHeads=Array.from({length:cols},()=>Math.random()*rows);
-}
-function drawFrame(){
- if(!video.videoWidth)return;
- const st=settings(),cols=sample.width,rows=sample.height;
- sctx.drawImage(video,0,0,cols,rows);
- const data=sctx.getImageData(0,0,cols,rows).data;
- ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);
- const cw=canvas.width/cols,ch=canvas.height/rows;
- ctx.font=`${Math.max(8,Math.floor(ch*.86))}px "Courier New",monospace`;ctx.textBaseline='top';
- // Background digital rain, deliberately dimmer than the reconstructed subject.
- if(st.rain>0){
-  const now=performance.now();
-  if(now-lastRain>35){rainHeads=rainHeads.map(v=>(v+st.speed*.7)%(rows+12));lastRain=now}
-  for(let x=0;x<cols;x+=3){
-   if(Math.random()>st.rain)continue;
-   const head=Math.floor(rainHeads[x]);
-   for(let trail=0;trail<7;trail++){
-    const y=head-trail;if(y<0||y>=rows)continue;
-    ctx.fillStyle=st.palette==='green'?(trail===0?'rgba(52,255,132,.55)':'rgba(0,105,48,.28)'):(st.palette==='amber'?'rgba(255,177,62,.24)':'rgba(180,205,220,.23)');
-    ctx.fillText("01アイ<>/{}",x*cw,y*ch, cw);
-   }
+  const EMAILJS_PUBLIC_KEY = 'YOUR_EMAILJS_PUBLIC_KEY';
+  const EMAILJS_SERVICE_ID = 'YOUR_EMAILJS_SERVICE_ID';
+  const EMAILJS_TEMPLATE_ID = 'YOUR_EMAILJS_TEMPLATE_ID';
+  const form = document.getElementById('signupForm');
+  const phoneInput = document.getElementById('phone');
+  const button = document.getElementById('verifyButton');
+  const status = document.getElementById('status');
+  const phonePattern = /^\+[1-9]\d{7,14}$/;
+
+  function showStatus(message, isError = false) {
+    status.textContent = message;
+    status.classList.toggle('error', isError);
   }
- }
- for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-  const i=(y*cols+x)*4;
-  let lum=(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2])/255;
-  lum=Math.max(0,Math.min(1,(lum-.5)*st.contrast+.5));
-  const idx=Math.min(ramp.length-1,Math.floor(lum*(ramp.length-1)));
-  const char=ramp[idx];if(char===' ')continue;
-  const level=Math.round(48+lum*190+(Math.random()*12-6));
-  if(st.palette==='green')ctx.fillStyle=`rgb(0,${level},${Math.round(level*.42)})`;
-  else if(st.palette==='amber')ctx.fillStyle=`rgb(${level},${Math.round(level*.67)},${Math.round(level*.18)})`;
-  else ctx.fillStyle=`rgb(${level},${level},${Math.min(255,level+8)})`;
-  ctx.fillText(char,x*cw,y*ch);
- }
- if(st.glow>0){
-  // A lightweight canvas shadow glow, no expensive full-frame blur.
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=st.glow*.16;ctx.shadowBlur=9*st.glow;
-  ctx.shadowColor=st.palette==='green'?'#27ff80':st.palette==='amber'?'#ffb33d':'#d8f4ff';
-  ctx.drawImage(canvas,0,0);ctx.restore();
- }
-}
-function tick(){if(!running)return;drawFrame();if(!video.paused&&!video.ended){progress.style.width=(video.currentTime/(video.duration||1)*100)+'%';raf=requestAnimationFrame(tick)}else running=false}
-async function start(){if(!video.src)return;video.loop=true;await enterFullscreen();running=true;try{await video.play();}catch(e){setStatus('PLAYBACK BLOCKED · PRESS PLAY AGAIN');return;}cancelAnimationFrame(raf);tick();setStatus('FULL SCREEN · LOOPING EFFECT')}
-function stop(){running=false;video.pause();cancelAnimationFrame(raf);video.loop=false;if(document.fullscreenElement===stage)document.exitFullscreen().catch(()=>{});drawFrame();setStatus('PAUSED')}
-fileInput.addEventListener('change',()=>{
- const f=fileInput.files[0];if(!f)return;
- if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);video.src=url;
- $('fileInfo').textContent=`${f.name} · ${(f.size/1024/1024).toFixed(1)} MB`;
- video.onloadedmetadata=()=>{fitCanvas();drawFrame();[playBtn,pauseBtn,renderBtn,resetBtn].forEach(b=>b.disabled=false);setStatus(`READY · ${video.videoWidth}×${video.videoHeight} · ${video.duration.toFixed(2)}s · ${video.seekable.length?'loaded':'loading'}`)};
-});
-video.addEventListener('seeked',()=>{drawFrame();if(!running)setStatus('FRAME READY')});
-video.addEventListener('timeupdate',()=>{if(!running)progress.style.width=(video.currentTime/(video.duration||1)*100)+'%' });
-playBtn.onclick=start;pauseBtn.onclick=stop;
-$('logout').onclick=async()=>{try{const response=await fetch('/api/logout',{method:'POST'});if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.error||`Sign out failed (${response.status}). The account server may be unavailable.`)}location.assign('/signup')}catch(e){setStatus(e.message==='Failed to fetch'?'Cannot reach the account server; you may still be signed in.':e.message)}};
-$('exitFullscreen').onclick=stop;
-document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement!==stage&&running){running=false;video.pause();video.loop=false;cancelAnimationFrame(raf);drawFrame();setStatus('FULL SCREEN CLOSED · PLAYBACK STOPPED')}});
-resetBtn.onclick=()=>{stop();video.currentTime=0;progress.style.width='0%';drawFrame();setStatus('RESET · READY')};
-['density','contrast','glow','rain','speed'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'Val').textContent=id==='density'?$(id).value:id==='rain'?$(id).value+'%':id==='speed'?$(id).value+'×':(+$(id).value).toFixed(2);if(video.videoWidth){fitCanvas();drawFrame()}}));
-$('palette').addEventListener('change',drawFrame);
-renderBtn.onclick=async()=>{
- if(exportBusy||!video.src)return;
- exportBusy=true;renderBtn.disabled=true;playBtn.disabled=true;resetBtn.disabled=true;
- try{
-  stop();video.currentTime=0;await new Promise(resolve=>video.addEventListener('seeked',resolve,{once:true}));
-  const stream=canvas.captureStream(30);
-  // Add source audio where the browser exposes a capture stream.
-  let combined=stream;
-  try{const sourceStream=video.captureStream?video.captureStream():video.mozCaptureStream?.();if(sourceStream){sourceStream.getAudioTracks().forEach(t=>stream.addTrack(t))}}catch(e){}
-  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
-  const recorder=new MediaRecorder(combined,mime?{mimeType:mime,videoBitsPerSecond:8000000}:{videoBitsPerSecond:8000000});
-  const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  const finished=new Promise(resolve=>recorder.onstop=resolve);
-  recorder.start(250);running=true;await video.play();setStatus('EXPORTING · KEEP THIS TAB OPEN');
-  const exportLoop=()=>{if(!running)return;drawFrame();progress.style.width=(video.currentTime/(video.duration||1)*100)+'%';if(!video.ended)requestAnimationFrame(exportLoop)};
-  exportLoop();
-  await new Promise(resolve=>video.onended=resolve);
-  running=false;recorder.stop();await finished;video.pause();
-  const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'}),downloadUrl=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=downloadUrl;a.download='matrix-eye-ascii.webm';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(downloadUrl),30000);
-  setStatus(`EXPORT COMPLETE · ${(blob.size/1024/1024).toFixed(1)} MB · WEBM DOWNLOADED`);
- }catch(err){console.error(err);setStatus('EXPORT FAILED · '+err.message)}finally{exportBusy=false;renderBtn.disabled=false;playBtn.disabled=false;resetBtn.disabled=false}
-};
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const phone = phoneInput.value.trim().replace(/[\s().-]/g, '');
+    if (!phonePattern.test(phone)) {
+      showStatus('Enter a valid phone number with + and country code.', true);
+      phoneInput.focus();
+      return;
+    }
+    if (
+      EMAILJS_PUBLIC_KEY.startsWith('YOUR_') ||
+      EMAILJS_SERVICE_ID.startsWith('YOUR_') ||
+      EMAILJS_TEMPLATE_ID.startsWith('YOUR_')
+    ) {
+      showStatus('Email delivery is not configured yet. Please try again later.', true);
+      return;
+    }
+    if (!window.emailjs) {
+      showStatus('Email service unavailable. Please try again later.', true);
+      return;
+    }
+
+    button.disabled = true;
+    showStatus('Sending…');
+    try {
+      await window.emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        { phone_number: phone },
+        { publicKey: EMAILJS_PUBLIC_KEY }
+      );
+      form.reset();
+      showStatus('Phone number verified and emailed successfully.');
+    } catch {
+      showStatus('Could not send the email. Please try again later.', true);
+    } finally {
+      button.disabled = false;
+    }
+  });
 })();
 </script>
 </body>
