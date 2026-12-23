@@ -14,8 +14,9 @@ test('phone numbers are normalized to international format', () => {
 
 test('signup is required, passwords stay private, and admin roster is protected', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ascii-eye-test-'));
-  const { app, db } = createApp({
-    dbPath: path.join(directory, 'users.sqlite'),
+  const accountFile = path.join(directory, 'accounts.json');
+  const { app } = createApp({
+    accountFile,
     sessionSecret: 'test-secret-with-more-than-thirty-two-bytes',
     adminPassword: 'a-unique-admin-password-long-enough',
   });
@@ -23,7 +24,6 @@ test('signup is required, passwords stay private, and admin roster is protected'
   await once(server, 'listening');
   t.after(async () => {
     await new Promise(resolve => server.close(resolve));
-    db.close();
     fs.rmSync(directory, { recursive: true, force: true });
   });
 
@@ -76,7 +76,9 @@ test('signup is required, passwords stay private, and admin roster is protected'
     password: 'a sufficiently long password'
   }));
   assert.equal(created.response.status, 201);
-  const storedPasswordHash = db.prepare('SELECT password_hash FROM users').get().password_hash;
+  const storedUsers = JSON.parse(fs.readFileSync(accountFile, 'utf8'));
+  const storedPasswordHash = storedUsers[0].passwordHash;
+  assert.equal(fs.statSync(accountFile).mode & 0o777, 0o600);
   assert.notEqual(storedPasswordHash, 'a sufficiently long password');
   assert.match(storedPasswordHash, /^\$2[aby]\$/);
   const userCookie = created.cookie;
@@ -125,6 +127,8 @@ test('signup is required, passwords stay private, and admin roster is protected'
   assert.equal(loggedOut.response.status, 204);
   const afterLogout = await send('/', { cookie: loggedOut.cookie });
   assert.equal(afterLogout.response.status, 302);
+  const repeatedLogout = await send('/api/logout', { method: 'POST' });
+  assert.equal(repeatedLogout.response.status, 204);
 
   const userLogin = await send('/api/login', json({
     phone: '+15551234567',
